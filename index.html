@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aesthetic birthday · clear & larger carousel</title>
+    <!-- fonts & icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #fdeff2 0%, #f8e8ed 40%, #f2e4e9 100%);
+            font-family: 'Inter', system-ui, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            position: relative;
+        }
+
+        /* grain overlay */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZmlsdGVyIGlkPSJmIj48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iLjc0IiBudW1PY3RhdmVzPSIzIiAvPjwvZmlsdGVyPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbHRlcj0idXJsKCNmKSIgb3BhY2l0eT0iMC4wMjUiIC8+PC9zdmc+');
+            pointer-events: none;
+            opacity: 0.4;
+        }
+
+        /* main card — now wider to accommodate larger carousel */
+        .card {
+            max-width: 980px;  /* extra width for bigger pictures */
+            width: 100%;
+            background: rgba(255, 250, 245, 0.75);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 3.5rem 1.8rem 3.5rem 1.8rem;
+            box-shadow: 0 20px 40px -12px rgba(45,30,35,0.15), 0 8px 24px -6px rgba(150,100,120,0.1), inset 0 0 0 1px rgba(255,255,255,0.6);
+            padding: 2rem 2rem;
+            border: 1px solid rgba(255,245,240,0.5);
+        }
+
+        .card-content {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 2.5rem 1.2rem 2.5rem 1.2rem;
+            padding: 1.8rem 1.8rem;
+            box-shadow: inset 0 2px 4px rgba(255,255,255,0.8), 0 6px 18px -8px rgba(90,60,70,0.2);
+        }
+
+        /* ----- BIGGER, CLEARER CAROUSEL (full pictures visible) ----- */
+        .carousel-container {
+            position: relative;
+            width: 100%;
+            max-width: 820px;    /* larger */
+            margin: 0 auto 1.8rem auto;
+            border-radius: 2rem 0.8rem 2rem 0.8rem;
+            overflow: hidden;
+            box-shadow: 0 18px 30px -12px rgba(120, 70, 95, 0.4);
+        }
+
+        .carousel-track {
+            display: flex;
+            transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .carousel-slide {
+            min-width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #ffeef4;  /* soft background for images */
+        }
+
+        .carousel-slide img {
+            width: 100%;
+            height: auto;           /* let height be automatic to keep full image */
+            max-height: 380px;      /* but limit to a nice size – large enough to be clear */
+            object-fit: contain;    /* show entire picture without cropping */
+            display: block;
+            background: #fff6f9;    /* background for transparent gaps (if any) */
+            border-radius: 1.5rem 0.5rem 1.5rem 0.5rem;
+            box-shadow: 0 8px 16px -8px rgba(150, 100, 120, 0.2);
+            transition: filter 0.3s;
+            filter: brightness(1.01) contrast(1.01); /* very light touch */
+        }
+
+        .carousel-slide img:hover {
+            filter: brightness(1.04) saturate(1.1);
+        }
+
+        /* bigger navigation dots */
+        .carousel-dots {
+            display: flex;
+            justify-content: center;
+            gap: 0.9rem;
+            margin-top: 0.8rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 30px;
+            background: #e3b3cb;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 0 5px #fad4e6;
+        }
+
+        .dot.active {
+            width: 32px;
+            background: #b46f92;
+            box-shadow: 0 0 12px #e7aac6;
+        }
+
+        /* music button */
+        .music-control {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 0.2rem;
+            margin-bottom: 0.6rem;
+        }
+        #musicToggle {
+            background: rgba(255, 240, 248, 0.8);
+            border: 1px solid #ecc0d2;
+            border-radius: 60px;
+            padding: 0.5rem 1.6rem;
+            font-size: 0.95rem;
+            color: #7f5577;
+            backdrop-filter: blur(4px);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 10px rgba(170,120,140,0.2);
+            transition: 0.2s;
+        }
+        #musicToggle:hover {
+            background: #fbe4ef;
+            border-color: #d19bb6;
+            color: #542e45;
+        }
+        #musicToggle i {
+            font-size: 1rem;
+            color: #b26f90;
+        }
+
+        /* header icons */
+        .header-icon {
+            display: flex;
+            justify-content: center;
+            gap: 0.4rem;
+            margin-bottom: 0.5rem;
+            color: #d67a9c;
+            font-size: 1.8rem;
+            letter-spacing: 8px;
+        }
+        .header-icon i {
+            filter: drop-shadow(0 3px 4px rgba(220,130,170,0.3));
+            transition: transform 0.2s ease;
+        }
+        .header-icon i:hover {
+            transform: scale(1.1) rotate(3deg);
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.2rem;
+            font-weight: 400;
+            font-style: italic;
+            text-align: center;
+            background: linear-gradient(135deg, #b45c7e, #9e6b8a, #7f6b82);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            line-height: 1.2;
+            margin-bottom: 0.3rem;
+            text-shadow: 0 2px 10px rgba(220,160,200,0.3);
+        }
+
+        .sub-greeting {
+            text-align: center;
+            font-weight: 350;
+            font-size: 1.1rem;
+            color: #7f6580;
+            margin-bottom: 1.8rem;
+            border-bottom: 1px dashed #e6ced9;
+            padding-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .sub-greeting span {
+            background: #f0dee6;
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            color: #8b607a;
+        }
+
+        .birthday-message {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            color: #3e2e36;
+            background: rgba(255, 235, 240, 0.4);
+            padding: 1.5rem 1.5rem;
+            border-radius: 2rem 1rem 2rem 1rem;
+            margin: 1.5rem 0 1rem 0;
+            border-left: 4px solid #e6aac3;
+            backdrop-filter: blur(2px);
+            box-shadow: 0 2px 8px rgba(170,130,150,0.1);
+        }
+
+        .cake-section {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            margin: 0.8rem 0;
+        }
+        .cake-icon {
+            font-size: 3rem;
+            filter: drop-shadow(2px 6px 10px rgba(190,130,150,0.4));
+            background: linear-gradient(45deg, #f5c3d3, #f1cfdd);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .wish-quote {
+            font-size: 1.3rem;
+            font-weight: 300;
+            color: #a45177;
+            font-style: italic;
+            border-right: 2px solid #dfb6c6;
+            padding-right: 1.5rem;
+        }
+        .wish-quote i {
+            font-size: 1rem;
+            color: #d68fb0;
+        }
+        .age-tag {
+            background: #f6e2ea;
+            border-radius: 60px;
+            padding: 0.5rem 1.2rem;
+            font-weight: 380;
+            color: #7c4f68;
+            font-size: 1.05rem;
+            box-shadow: inset 0 1px 3px rgba(255,255,255,0.9), 0 2px 6px rgba(160,120,140,0.2);
+            white-space: nowrap;
+        }
+        .age-tag i {
+            margin-right: 6px;
+            color: #bf7b9a;
+        }
+
+        .action-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.8rem;
+            margin: 2rem 0 1rem 0;
+        }
+        .wish-btn {
+            background: rgba(255, 240, 245, 0.9);
+            border: 1px solid rgba(220,170,190,0.5);
+            padding: 0.8rem 1.8rem;
+            border-radius: 60px;
+            font-size: 1rem;
+            font-weight: 450;
+            color: #6d4b62;
+            backdrop-filter: blur(4px);
+            cursor: pointer;
+            transition: 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 6px 14px rgba(190,130,160,0.15);
+            flex: 1 0 auto;
+            justify-content: center;
+        }
+        .wish-btn:hover {
+            background: #fae3ed;
+            border-color: #d29eb6;
+            box-shadow: 0 12px 22px -8px #dbb2c7;
+            transform: translateY(-3px);
+        }
+
+        .special-message {
+            background: #fff3f9;
+            border-radius: 3rem 0.8rem 3rem 0.8rem;
+            padding: 1.2rem 1rem;
+            margin: 1rem 0 0.4rem;
+            font-size: 1.15rem;
+            text-align: center;
+            color: #6a4f5d;
+            border: 1px solid #f2cad9;
+            box-shadow: inset 0 2px 6px #ffeef4, 0 6px 14px -8px #e1b7cb;
+            min-height: 5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(2px);
+            font-weight: 330;
+        }
+        .special-message i {
+            margin: 0 8px;
+            color: #c386a7;
+        }
+        .hidden-default {
+            color: #ba95aa;
+            font-style: italic;
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: #aa8197;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+        }
+
+        .confetti-dots {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 0.5rem 0 0.2rem;
+        }
+        .confetti-dots span {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #e3b3cb;
+            box-shadow: 0 0 6px #f3cfdd;
+        }
+
+        @media (max-width: 680px) {
+            .card { padding: 1.5rem 1rem; }
+            h1 { font-size: 2.5rem; }
+            .carousel-slide img { max-height: 240px; }  /* smaller on mobile */
+            .wish-quote { border-right: none; padding-right: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="card-content">
+            <!-- ========== LARGER CLEAR CAROUSEL (4 pictures) ========== -->
+            <div class="carousel-container">
+                <div class="carousel-track" id="carouselTrack">
+                    <!-- using your local images with updated paths – ensure files exist in pictures/ folder -->
+                    <div class="carousel-slide"><img src="pictures/484501562_995976495957750_1451302642126364025_n.jpg" alt="birthday memory 1"></div>
+                    <div class="carousel-slide"><img src="pictures/485133111_1888056848604965_2220866605693308310_n.jpg" alt="birthday memory 2"></div>
+                    <div class="carousel-slide"><img src="pictures/485680195_1601481843872575_7016365592750961656_n.jpg" alt="birthday memory 3"></div>
+                    <div class="carousel-slide"><img src="pictures/555740209_1091041616169687_265835942460792014_n.jpg" alt="birthday memory 4"></div>
+                </div>
+                <!-- navigation dots -->
+                <div class="carousel-dots" id="carouselDots">
+                    <button class="dot active" data-index="0"></button>
+                    <button class="dot" data-index="1"></button>
+                    <button class="dot" data-index="2"></button>
+                    <button class="dot" data-index="3"></button>
+                </div>
+            </div>
+
+            <!-- music toggle -->
+            <div class="music-control">
+                <button id="musicToggle"><i class="fa-solid fa-circle-play"></i> <span>play music</span></button>
+            </div>
+
+            <!-- audio element (uses your local music file) -->
+            <audio id="bgMusic" loop preload="metadata">
+                <source src="c:\Users\Rojef\Downloads\Happy Birthday Song [lZRgGRgLFeM].mp3" type="audio/mpeg">
+                Your browser does not support audio.
+            </audio>
+
+            <!-- header icons -->
+            <div class="header-icon">
+                <i class="fas fa-star"></i>
+                <i class="fas fa-feather"></i>
+                <i class="fas fa-sparkles"></i>
+            </div>
+
+            <!-- main heading -->
+            <h1>happy birthday Angel</h1>
+            <div class="sub-greeting">
+                
+                <i class="fas fa-ellipsis-h" style="font-size: 0.8rem; color: #cba3b4;"></i>
+                <span>cherished day</span>
+            </div>
+
+            <!-- aesthetic message block -->
+            <div class="birthday-message">
+                <i class="fas fa-quote-left"></i> 
+                Another trip around the sun—wishing you a year full of light, peace, and moments that make you smile. ✨
+                <i class="fas fa-quote-right"></i>
+            </div>
+
+            <!-- cake & wish line with dynamic age -->
+            <div class="cake-section">          
+                <div class="cake-icon">
+                    <i class="fas fa-cake-candles"></i>
+                    <i class="fas fa-candy-cane" style="font-size: 1.8rem;"></i>
+                </div>
+                <div class="wish-quote">
+                    <i class="fa-regular fa-heart"></i> make a wish <i class="fa-regular fa-heart"></i>
+                </div>
+                <div class="age-tag" id="ageDisplay">
+                    <i class="fa-regular fa-cake"></i> <span id="ageValue">21</span> springs
+                </div>
+            </div>
+
+            <!-- interactive row -->
+            <div class="action-row">
+                <button class="wish-btn" id="surpriseBtn"><i class="fa-regular fa-gem"></i> whisper a wish</button>
+                <button class="wish-btn" id="ageToggleBtn"><i class="fa-regular fa-calendar"></i> next birthday</button>
+            </div>
+
+            <!-- dynamic message output -->
+            <div id="dynamicMessage" class="special-message hidden-default">
+                <i class="fa-regular fa-hand-peace"></i> click a button for a birthday echo <i class="fa-regular fa-hand-peace"></i>
+            </div>
+
+            <!-- confetti dots + footer -->
+            <div class="confetti-dots">
+                <span style="background: #eecfdc;"></span>
+                <span style="background: #dbb2c7;"></span>
+                <span style="background: #f0cadb;"></span>
+                <span style="background: #cfa7bc;"></span>
+            </div>
+            <div class="footer-note">
+                <i class="fa-regular fa-star"></i>   with aesthetic grace   <i class="fa-regular fa-star"></i>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            "use strict";
+
+            // ----- CAROUSEL (larger, with full images) -----
+            const track = document.getElementById('carouselTrack');
+            const dots = document.querySelectorAll('.dot');
+            let currentIndex = 0;
+            const totalSlides = 4;
+
+            function updateCarousel(index) {
+                if (index < 0) index = 0;
+                if (index >= totalSlides) index = totalSlides - 1;
+                track.style.transform = `translateX(-${index * 100}%)`;
+                dots.forEach((dot, i) => {
+                    if (i === index) dot.classList.add('active');
+                    else dot.classList.remove('active');
+                });
+                currentIndex = index;
+            }
+
+            dots.forEach((dot, idx) => {
+                dot.addEventListener('click', () => {
+                    updateCarousel(idx);
+                });
+            });
+
+            // gentle auto-slide (every 6 seconds)
+            let autoSlide = setInterval(() => {
+                let next = (currentIndex + 1) % totalSlides;
+                updateCarousel(next);
+            }, 3000);
+
+            const carouselContainer = document.querySelector('.carousel-container');
+            carouselContainer.addEventListener('mouseenter', () => clearInterval(autoSlide));
+            carouselContainer.addEventListener('mouseleave', () => {
+                autoSlide = setInterval(() => {
+                    let next = (currentIndex + 1) % totalSlides;
+                    updateCarousel(next);
+                }, 6000);
+            });
+
+            // ----- MUSIC CONTROL -----
+            const music = document.getElementById('bgMusic');
+            const musicBtn = document.getElementById('musicToggle');
+            const btnIcon = musicBtn.querySelector('i');
+            const btnText = musicBtn.querySelector('span');
+
+            music.volume = 0.4; 
+
+            musicBtn.addEventListener('click', () => {
+                if (music.paused) {
+                    music.play().catch(e => {
+                        setMessage("click again to allow music 💫", "fa-regular fa-bell", "fa-regular fa-bell");
+                    });
+                    btnIcon.className = "fa-solid fa-circle-pause";
+                    btnText.textContent = "pause melody";
+                } else {
+                    music.pause();
+                    btnIcon.className = "fa-solid fa-circle-play";
+                    btnText.textContent = "play melody";
+                }
+            });
+
+            music.addEventListener('ended', () => {
+                btnIcon.className = "fa-solid fa-circle-play";
+                btnText.textContent = "play melody";
+            });
+
+            // ----- ORIGINAL INTERACTIVITY -----
+            const surpriseBtn = document.getElementById('surpriseBtn');
+            const ageToggleBtn = document.getElementById('ageToggleBtn');
+            const dynamicMsgDiv = document.getElementById('dynamicMessage');
+            const ageSpan = document.getElementById('ageValue');
+
+            let currentAge = 24;
+            const wishPool = [
+                "🌿 may your heart be light and your year be bright.",
+                "🍃 another year, another beautiful chapter.",
+                "🌸 you are a gift to this world. celebrate wildly.",
+                "🍰 here’s to soft adventures and sweet surprises.",
+                "✨ may your dreams take flight on birthday clouds.",
+                "🎈 cherish this trip around the sun, starshine.",
+                "🌙 gently celebrating you and the light you bring.",
+                "🍊 days sweet as honey, nights soft as petals.",
+                "💫 a birthday wish: stay curious, stay tender.",
+                "🕯️ make a wish — the universe is listening."
+            ];
+
+            function setMessage(text, iconLeft = "fa-regular fa-star", iconRight = "fa-regular fa-star") {
+                dynamicMsgDiv.innerHTML = `<i class="${iconLeft}"></i> ${text} <i class="${iconRight}"></i>`;
+                dynamicMsgDiv.classList.remove('hidden-default');
+            }
+
+            surpriseBtn.addEventListener('click', () => {
+                const randomIndex = Math.floor(Math.random() * wishPool.length);
+                const chosen = wishPool[randomIndex];
+                setMessage(chosen, "fa-regular fa-message", "fa-regular fa-heart");
+            });
+
+            ageToggleBtn.addEventListener('click', () => {
+                let newAge = currentAge + 1;
+                if (newAge > 45) newAge = 18;
+                currentAge = newAge;
+                ageSpan.textContent = currentAge;
+
+                const ageMessages = [
+                    "another beautiful year to bloom ✨",
+                    "celebrating you at " + currentAge + " — magnificent!",
+                    currentAge + " and glowing like the moon 🌙",
+                    currentAge + " springs young and evergreen",
+                    "level " + currentAge + " unlocked: grace & glitter",
+                    "adorably " + currentAge + " · keep shining",
+                ];
+                const randomIdx = Math.floor(Math.random() * ageMessages.length);
+                let msg = ageMessages[randomIdx];
+                setMessage(msg, "fa-regular fa-cake", "fa-solid fa-sparkle");
+            });
+
+            const cardEl = document.querySelector('.card');
+            cardEl.addEventListener('dblclick', function() {
+                setMessage("⋆｡°✩ double birthday magic! ✩°｡⋆", "fa-solid fa-wand-sparkles", "fa-solid fa-wand-sparkles");
+            });
+
+            const cakeIcons = document.querySelector('.cake-icon');
+            cakeIcons.addEventListener('mouseenter', () => {
+                setMessage("light the candles, make a wish ✨", "fa-regular fa-laugh", "fa-regular fa-laugh");
+            });
+            cakeIcons.addEventListener('mouseleave', () => {
+                setMessage("your birthday aura is glowing", "fa-regular fa-sun", "fa-regular fa-sun");
+            });
+
+            window.addEventListener('load', () => {
+                setTimeout(() => {
+                    setMessage("♡ ready for birthday whispers ♡", "fa-regular fa-star", "fa-regular fa-star");
+                }, 200);
+            });
+
+        })();
+    </script>
+</body>
+</html>
